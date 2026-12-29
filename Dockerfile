@@ -38,5 +38,10 @@ COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public ./public
 
+# Next.js writes optimized images here at runtime
+RUN mkdir -p .next/cache && chown node:node .next/cache
+
+USER node
+
 EXPOSE 3000
 CMD ["node", "server.js"]
