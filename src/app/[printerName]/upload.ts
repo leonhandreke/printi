@@ -55,9 +55,14 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+/** An error whose message can be shown to the user. */
+export class UploadError extends Error {}
+
 export async function uploadToApi(printerName: string, body: BodyInit, headers?: Record<string, string>) {
   const url = new URL(`api/${printerName}`, window.location.origin + '/').toString();
-  return fetch(url, { method: 'POST', headers, body });
+  const response = await fetch(url, { method: 'POST', headers, body });
+  if (response.status === 413) throw new UploadError('This image is too big to print!');
+  if (!response.ok) throw new UploadError('Printing failed, please try again!');
 }
 
 export function savePrintiFriend(printerName: string) {

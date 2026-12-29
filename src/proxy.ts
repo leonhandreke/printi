@@ -1,8 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { MAX_UPLOAD_SIZE, TOO_LARGE_MESSAGE, uploadErrorPage } from "@/lib/upload";
 
 export function proxy(req: NextRequest) {
   const url = req.nextUrl.clone();
   const pathParts = url.pathname.split("/").filter(Boolean);
+
+  // Has to happen here: route handlers only see the truncated body.
+  if (
+    req.method === "POST" &&
+    Number(req.headers.get("content-length")) > MAX_UPLOAD_SIZE
+  ) {
+    return uploadErrorPage(413, TOO_LARGE_MESSAGE);
+  }
 
   // Rewrite POST /:printername → POST /api/:printername
   // for compatibility with the old fonsp-printi client.

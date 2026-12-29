@@ -8,24 +8,31 @@ export interface ReceiptState {
   wiggling: boolean;
   bwFilter: boolean;
   printed: boolean;
+  error: string | null;
 }
 
 interface ReceiptProps {
   receipt: ReceiptState;
+  onDismiss: () => void;
 }
 
-export default function Receipt({ receipt }: ReceiptProps) {
+export default function Receipt({ receipt, onDismiss }: ReceiptProps) {
   return (
     <div className={`receiptcontainer ${receipt.wiggling ? 'wiggler' : ''}`}>
       <div className={`receiptpadder ${receipt.printed ? 'printed' : ''}`}>
         <div className="receiptbackground">
+          {receipt.error && (
+            <p className="receipterror" role="alert">
+              {receipt.error} <button onClick={onDismiss}>OK</button>
+            </p>
+          )}
           <div className="preview">
             {receipt.filename ? (
               <p>{receipt.filename}</p>
-            ) : (
+            ) : receipt.previewSrc && (
               <img
                 className={`previewimg ${receipt.bwFilter ? 'bwfilter' : ''}`}
-                src={receipt.previewSrc || '#'}
+                src={receipt.previewSrc}
                 width="250"
                 alt=""
               />

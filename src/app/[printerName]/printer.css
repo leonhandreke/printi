@@ -114,6 +114,11 @@ header {
   position: relative;
 }
 
+.receipterror {
+  margin: 0 0 12px;
+  color: #b00020;
+}
+
 .curtain {
   transition: 200ms linear left;
   position: absolute;

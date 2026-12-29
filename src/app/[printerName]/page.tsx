@@ -6,7 +6,7 @@ import './printer.css';
 import Header from './Header';
 import InstallPrompt from './InstallPrompt';
 import Receipt, { ReceiptState } from './Receipt';
-import { loadImage, readFileAsDataURL, savePrintiFriend, sourceToDataUri, uploadToApi } from './upload';
+import { loadImage, readFileAsDataURL, savePrintiFriend, sourceToDataUri, UploadError, uploadToApi } from './upload';
 
 let nextReceiptId = 0;
 
@@ -65,26 +65,33 @@ export default function PrinterPage() {
       wiggling: false,
       bwFilter: false,
       printed: false,
+      error: null,
     }]);
 
     const jsonHeaders = { 'Content-Type': 'application/json; charset=UTF-8' };
 
-    if (videoSource !== null) {
-      const result = sourceToDataUri(videoSource, videoSource.videoWidth, videoSource.videoHeight, pageWidth);
-      updateReceipt(id, { previewSrc: result.dataURL });
-      await sendAndAnimate(id, JSON.stringify({ images: [result.base64data] }), jsonHeaders);
-    } else if (fileSource && fileSource.type.match('image.*')) {
-      const dataUrl = await readFileAsDataURL(fileSource);
-      updateReceipt(id, { previewSrc: dataUrl });
+    try {
+      if (videoSource !== null) {
+        const result = sourceToDataUri(videoSource, videoSource.videoWidth, videoSource.videoHeight, pageWidth);
+        updateReceipt(id, { previewSrc: result.dataURL });
+        await sendAndAnimate(id, JSON.stringify({ images: [result.base64data] }), jsonHeaders);
+      } else if (fileSource && fileSource.type.match('image.*')) {
+        const dataUrl = await readFileAsDataURL(fileSource);
+        updateReceipt(id, { previewSrc: dataUrl });
 
-      const img = await loadImage(dataUrl);
-      const result = sourceToDataUri(img, img.width, img.height, pageWidth);
-      await sendAndAnimate(id, JSON.stringify({ images: [result.base64data] }), jsonHeaders);
-    } else if (fileSource) {
-      updateReceipt(id, { filename: fileSource.name });
-      const data = new FormData();
-      data.append('file0', fileSource);
-      await sendAndAnimate(id, data);
+        const img = await loadImage(dataUrl);
+        const result = sourceToDataUri(img, img.width, img.height, pageWidth);
+        await sendAndAnimate(id, JSON.stringify({ images: [result.base64data] }), jsonHeaders);
+      } else if (fileSource) {
+        updateReceipt(id, { filename: fileSource.name });
+        const data = new FormData();
+        data.append('file0', fileSource);
+        await sendAndAnimate(id, data);
+      }
+    } catch (error) {
+      console.error(error);
+      const message = error instanceof UploadError ? error.message : 'Printing failed, please try again!';
+      updateReceipt(id, { error: message, wiggling: false, curtainWidth: 0 });
     }
   }, [printerName, pageWidth]);
 
@@ -154,7 +161,7 @@ export default function PrinterPage() {
 
       <main id="receiptstack">
         {receipts.map(receipt => (
-          <Receipt key={receipt.id} receipt={receipt} />
+          <Receipt key={receipt.id} receipt={receipt} onDismiss={() => removeReceipt(receipt.id)} />
         ))}
 
         <div className="receiptcontainer fadein" id="receiptupload">

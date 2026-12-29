@@ -139,7 +139,7 @@ describe("/[printerName] POST route", () => {
     const params = Promise.resolve({ printerName: "testlarge" });
     const response = await POST(request, { params });
 
-    expect(response.status).toBe(200); // Still returns 200 but doesn't insert
+    expect(response.status).toBe(413);
 
     // Verify nothing was inserted into database
     const pool = getPool();
@@ -148,5 +148,35 @@ describe("/[printerName] POST route", () => {
       ["testlarge"]
     );
     expect(result.rows.length).toBe(0);
+  });
+
+  const post = (init: ConstructorParameters<typeof NextRequest>[1]) =>
+    POST(
+      new NextRequest("http://localhost:3000/api/testerror", {
+        method: "POST",
+        ...init,
+      }),
+      { params: Promise.resolve({ printerName: "testerror" }) }
+    );
+  const json = { "content-type": "application/json" };
+
+  it("should reject uploads it cannot read", async () => {
+    jest.spyOn(console, "warn").mockImplementation(() => {});
+    expect((await post({ headers: json, body: "{" })).status).toBe(400);
+    expect((await post({ headers: json, body: "{}" })).status).toBe(400);
+    expect((await post({ body: "hello" })).status).toBe(415);
+  });
+
+  it("should return 500 when the image cannot be queued", async () => {
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    jest.spyOn(getPool(), "query").mockImplementationOnce(() => {
+      throw new Error("database down");
+    });
+    const response = await post({
+      headers: json,
+      body: JSON.stringify({ images: ["aGk="] }),
+    });
+    expect(response.status).toBe(500);
+    expect(await response.text()).not.toContain("is printing");
   });
 });
