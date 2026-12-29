@@ -30,6 +30,7 @@ export default function Receipt({ receipt, onDismiss }: ReceiptProps) {
             {receipt.filename ? (
               <p>{receipt.filename}</p>
             ) : receipt.previewSrc && (
+              // eslint-disable-next-line @next/next/no-img-element -- data URL, nothing to optimize
               <img
                 className={`previewimg ${receipt.bwFilter ? 'bwfilter' : ''}`}
                 src={receipt.previewSrc}

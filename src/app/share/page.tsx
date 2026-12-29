@@ -1,24 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import Image from 'next/image';
+import { useSyncExternalStore } from 'react';
 import '../shared.css';
 import './share.css';
 
-export default function SharePage() {
-  const [printiFriends, setPrintiFriends] = useState<string[]>([]);
+function subscribeToStorage(onChange: () => void) {
+  window.addEventListener('storage', onChange);
+  return () => window.removeEventListener('storage', onChange);
+}
 
-  useEffect(() => {
-    // Get printi friends from localStorage
-    const friends = JSON.parse(localStorage.getItem('printiFriends') || '[]');
-    setPrintiFriends(friends);
-  }, []);
+export default function SharePage() {
+  const storedFriends = useSyncExternalStore(
+    subscribeToStorage,
+    () => localStorage.getItem('printiFriends'),
+    () => null,
+  );
+  const printiFriends: string[] = JSON.parse(storedFriends || '[]');
 
   return (
     <>
       <header>
         <div id="logocontainer">
           <h1>
-            <img src="/printi_logo_transparent.svg" width="100" height="34" alt="printi" title="printi" />
+            <Image src="/printi_logo_transparent.svg" width={100} height={34} alt="printi" title="printi" />
           </h1>
         </div>
       </header>

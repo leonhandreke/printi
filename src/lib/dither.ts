@@ -1,4 +1,4 @@
-import { createCanvas, loadImage, ImageData } from "canvas";
+import { createCanvas, loadImage } from "canvas";
 import canvasDither from "canvas-dither";
 import { fittingSize } from "./resize";
 import { imagedataToBwimage, BWImage } from "./bwimage";

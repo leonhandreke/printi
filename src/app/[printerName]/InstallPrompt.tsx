@@ -2,6 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+// Chromium only, so not part of TypeScript's DOM types.
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<unknown>;
+}
+
 interface InstallPromptProps {
   printerName: string;
   firstPrintiSent: boolean;
@@ -9,13 +14,13 @@ interface InstallPromptProps {
 
 export default function InstallPrompt({ printerName, firstPrintiSent }: InstallPromptProps) {
   const [showPrompt, setShowPrompt] = useState(false);
-  const deferredPromptRef = useRef<any>(null);
+  const deferredPromptRef = useRef<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: Event) => {
       if (!/android/i.test(navigator.userAgent)) return;
       e.preventDefault();
-      deferredPromptRef.current = e;
+      deferredPromptRef.current = e as BeforeInstallPromptEvent;
       setShowPrompt(true);
     };
 

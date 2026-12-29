@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { readFile } from 'fs/promises';
-import { join, resolve, basename } from 'path';
+import { join, resolve } from 'path';
 import { marked } from 'marked';
 import Image from 'next/image';
 import '../../shared.css';
@@ -31,7 +31,7 @@ function rewriteContent(html: string): string {
   return html;
 }
 
-async function getDocContent(slug: string[]): Promise<{ html: string; title: string } | null> {
+async function getDocContent(slug: string[]): Promise<string | null> {
   const filename = slugToFilename(slug);
 
   if (!isPathSafe(filename)) return null;
@@ -45,30 +45,16 @@ async function getDocContent(slug: string[]): Promise<{ html: string; title: str
     return null;
   }
 
-  const html = rewriteContent(await marked(content));
-
-  // Extract title from first heading or filename
-  const titleMatch = content.match(/^#\s+(.+)$/m);
-  const title = titleMatch
-    ? titleMatch[1].replace(/\*\*/g, '').replace(/_/g, '')
-    : basename(filename, '.md');
-
-  return { html, title };
+  return rewriteContent(await marked(content));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug?: string[] }> }) {
-  const { slug } = await params;
-  const doc = await getDocContent(slug ?? []);
-  return {
-    title: 'Help!',
-  };
-}
+export const metadata = { title: 'Help!' };
 
 export default async function HelpPage({ params }: { params: Promise<{ slug?: string[] }> }) {
   const { slug } = await params;
-  const doc = await getDocContent(slug ?? []);
+  const html = await getDocContent(slug ?? []);
 
-  if (!doc) notFound();
+  if (!html) notFound();
 
   return (
     <>
@@ -81,7 +67,7 @@ export default async function HelpPage({ params }: { params: Promise<{ slug?: st
       </header>
 
       <main className="help-main">
-        <div className="help-content" dangerouslySetInnerHTML={{ __html: doc.html }} />
+        <div className="help-content" dangerouslySetInnerHTML={{ __html: html }} />
       </main>
     </>
   );
