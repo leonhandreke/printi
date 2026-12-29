@@ -29,5 +29,5 @@ Web app for [printi](https://github.com/fonsp/printi) — the world's fastest ph
 
 - **Image pipeline**: Upload → `insertMessage()` → pg_notify → printer long-polls GET → `queryOldestMessage()` (FOR UPDATE SKIP LOCKED) → `ditherBytesToBwimage()` → `toPng()`/`toH58()`
 - **Printer sizes**: `printerSize("printi")` = 576px (80mm), all others 384px (58mm)
-- **Middleware** (`src/middleware.ts`): Rewrites legacy POST paths, normalizes printer names to lowercase, sets CORS headers
+- **Proxy** (`src/proxy.ts`): Rewrites legacy POST paths, normalizes printer names to lowercase, sets CORS headers
 - **DB schema** (`src/lib/db.ts`): Auto-creates `printi_message` and `printi_seen` tables + notify trigger at startup. Connects via `DATABASE_URL` env var.
