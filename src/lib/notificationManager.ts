@@ -1,4 +1,4 @@
-import { getSubscriber } from "./pgSubscriber";
+import { subscribe } from "./pgSubscriber";
 
 type Waiter = {
   resolve: () => void;
@@ -6,30 +6,34 @@ type Waiter = {
 
 const waiters = new Map<string, Waiter[]>();
 
-let initialized = false;
+let subscription: Promise<void> | undefined;
+
+function wakeWaiters(printerName: string) {
+  // Wake up ALL waiters for this printer (they will compete via SKIP LOCKED)
+  for (const w of waiters.get(printerName) ?? []) {
+    w.resolve();
+  }
+  waiters.delete(printerName);
+}
 
 /**
- * Initialize the notification manager.
- * Must be called once before any waitForNotification calls.
+ * Make sure we are subscribed to notifications. Must be called before
+ * waitForNotification. Concurrent callers share one attempt; it is forgotten
+ * on failure or connection loss so that the next call subscribes again.
  */
-export async function initNotificationManager(): Promise<void> {
-  if (initialized) return;
-  initialized = true;
-
-  const subscriber = await getSubscriber();
-
-  subscriber.notifications.on("printi_messages", (payload: unknown) => {
-    const printerName = payload as string;
-    const printerWaiters = waiters.get(printerName);
-    if (printerWaiters && printerWaiters.length > 0) {
-      // Wake up ALL waiters for this printer (they will compete via SKIP LOCKED)
-      for (const w of printerWaiters) {
-        w.resolve();
+export function initNotificationManager(): Promise<void> {
+  if (!subscription) {
+    const reset = () => {
+      subscription = undefined;
+    };
+    subscription = subscribe("printi_messages", wakeWaiters, reset).catch(
+      (err) => {
+        reset();
+        throw err;
       }
-      // Clear the list
-      waiters.delete(printerName);
-    }
-  });
+    );
+  }
+  return subscription;
 }
 
 /**

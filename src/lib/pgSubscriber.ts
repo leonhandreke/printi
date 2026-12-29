@@ -1,26 +1,39 @@
-import createSubscriber, { Subscriber } from "pg-listen";
+import createSubscriber from "pg-listen";
 
 const DATABASE_URL =
   process.env.DATABASE_URL ??
   "postgresql://postgres:password@localhost:5432/postgres";
 
-let subscriber: Subscriber | undefined;
+/**
+ * Listen on a channel. Rejects if the initial connection fails. Short
+ * connection losses are handled by pg-listen; once it gives up, onLost is
+ * called and the caller has to subscribe again.
+ */
+export async function subscribe(
+  channel: string,
+  onNotification: (payload: string) => void,
+  onLost: () => void
+): Promise<void> {
+  const subscriber = createSubscriber(
+    { connectionString: DATABASE_URL },
+    { parse: (payload) => payload }
+  );
+  // Without close(), pg-listen would keep reconnecting in the background.
+  const close = () => subscriber.close().catch(() => {});
 
-export async function getSubscriber(): Promise<Subscriber> {
-  if (!subscriber) {
-    console.log("[pgSubscriber] Creating pg-listen subscriber");
-    subscriber = createSubscriber(
-      { connectionString: DATABASE_URL },
-      { parse: (payload) => payload }
-    );
+  subscriber.notifications.on(channel, onNotification);
+  subscriber.events.on("error", (err) => {
+    console.error("[pgSubscriber] Connection lost:", err);
+    void close();
+    onLost();
+  });
 
-    subscriber.events.on("error", (err) => {
-      console.error("[pgSubscriber] Fatal error:", err);
-    });
-
+  try {
     await subscriber.connect();
-    await subscriber.listenTo("printi_messages");
-    console.log("[pgSubscriber] Connected and listening to printi_messages");
+    await subscriber.listenTo(channel);
+  } catch (err) {
+    void close();
+    throw err;
   }
-  return subscriber;
+  console.log(`[pgSubscriber] Connected and listening to ${channel}`);
 }
