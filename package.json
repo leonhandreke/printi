@@ -11,31 +11,30 @@
     "test:watch": "jest --watch"
   },
   "dependencies": {
-    "canvas": "^3.2.1",
+    "canvas": "^3.2.5",
     "canvas-dither": "^1.0.1",
-    "marked": "^18.0.2",
-    "next": "16.1.6",
-    "pg": "^8.20.0",
+    "marked": "^18.4.5",
+    "next": "16.5.3",
+    "pg": "^8.23.1",
     "pg-listen": "^1.7.0",
-    "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "uuid": "^13.0.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.2",
+    "@testing-library/react": "^16.3.3",
     "@types/jest": "^30.0.0",
-    "@types/node": "^20",
-    "@types/pg": "^8.18.0",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@types/uuid": "^10.0.0",
-    "eslint": "^9",
-    "eslint-config-next": "16.1.6",
-    "jest": "^30.2.0",
-    "tailwindcss": "^4",
-    "ts-jest": "^29.4.6",
-    "typescript": "^5"
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.3",
+    "jest": "^30.5.2",
+    "tailwindcss": "^4.3.5",
+    "ts-jest": "^29.4.16",
+    "typescript": "^6.0.3"
   }
 }
