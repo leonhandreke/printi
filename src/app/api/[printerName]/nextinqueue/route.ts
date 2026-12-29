@@ -15,6 +15,10 @@ export const dynamic = "force-dynamic";
 
 export const maxDuration = 300;
 
+// A printer that loses power never closes its connection, so an unbounded poll
+// would swallow the next image. Must stay below the ESP32 client's 40s timeout.
+const POLL_TIMEOUT_MS = 30 * 1000;
+
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ printerName: string }> }
@@ -24,7 +28,10 @@ export async function GET(
 
   const { printerName: rawPrinterName } = await params;
   const printerName = rawPrinterName.toLowerCase();
-  const signal = req.signal;
+  const signal = AbortSignal.any([
+    req.signal,
+    AbortSignal.timeout(POLL_TIMEOUT_MS),
+  ]);
 
   // Only add the printi to the address book if it identifies itself with a
   // description header, so plain pollers/scanners don't pollute it.
@@ -36,23 +43,19 @@ export async function GET(
 
   let message = await queryOldestMessage(printerName);
 
-  if (!message) {
-    while (!message) {
-      if (signal.aborted) {
-        return new NextResponse("Client disconnected", { status: 499 });
+  while (!message) {
+    try {
+      await waitForNotification(printerName, signal);
+    } catch (err: unknown) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return req.signal.aborted
+          ? new NextResponse("Client disconnected", { status: 499 })
+          : new NextResponse("Nothing received!", { status: 404 });
       }
-
-      try {
-        await waitForNotification(printerName, signal);
-      } catch (err: unknown) {
-        if (err instanceof DOMException && err.name === "AbortError") {
-          return new NextResponse("Client disconnected", { status: 499 });
-        }
-        throw err;
-      }
-
-      message = await queryOldestMessage(printerName);
+      throw err;
     }
+
+    message = await queryOldestMessage(printerName);
   }
 
   if (!message || !message.image_data) {
