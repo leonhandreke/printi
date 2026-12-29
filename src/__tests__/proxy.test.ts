@@ -41,17 +41,16 @@ describe("proxy", () => {
     expect(headers.get("access-control-allow-headers")).toBe("content-type");
   });
 
-  // Bug: rewrites return before the CORS headers are set
-  it.failing.each([
+  it.each([
     ["POST", "/apples"],
+    ["OPTIONS", "/apples"],
     ["OPTIONS", "/api/Apples"],
   ])("allows cross-origin requests that are rewritten: %s %s", (method, path) => {
     const { headers } = run(method, path);
     expect(headers.get("access-control-allow-origin")).toBe("*");
   });
 
-  // Bug: the lowercase redirect also hits files in public/, used on /help
-  it.failing("serves static files with uppercase names", () => {
+  it("serves static files with uppercase names", () => {
     expect(run("GET", "/help/resources/doggoSmall.jpg").status).toBe(200);
   });
 });
