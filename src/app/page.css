@@ -6,7 +6,7 @@ main {
 }
 
 .empty-message {
-  font-family: 'Itim', sans-serif;
+  font-family: var(--font-itim), sans-serif;
   color: #3a2c1a;
   opacity: 0.5;
   margin-top: 40px;
@@ -20,7 +20,7 @@ main {
 }
 
 .printi-item {
-  font-family: 'Itim', sans-serif;
+  font-family: var(--font-itim), sans-serif;
   font-size: 1.1em;
   padding: 10px 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.07);

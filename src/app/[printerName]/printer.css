@@ -21,6 +21,11 @@ footer {
   padding-bottom: 50px;
 }
 
+/* shared.css stays loaded when navigating back from the help page */
+#receiptstack ~ footer {
+  display: block;
+}
+
 footer a {
   color: black;
   opacity: .6;
@@ -31,7 +36,7 @@ footer a {
 header {
   letter-spacing: 3px;
   background-color: #ffefef;
-  font-family: 'Courgette', sans-serif;
+  font-family: var(--font-courgette), sans-serif;
   width: 100%;
   overflow: hidden;
 }
@@ -261,7 +266,7 @@ video {
   width: 320px;
   max-width: 90vw;
   z-index: 1000;
-  font-family: 'Itim', 'Courgette', sans-serif;
+  font-family: var(--font-itim), var(--font-courgette), sans-serif;
   font-size: 1.08em;
   color: #3a2c1a;
   text-align: center;

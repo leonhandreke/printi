@@ -17,7 +17,7 @@ Web app for [printi](https://github.com/fonsp/printi) — the world's fastest ph
 | Route | Type | Purpose |
 |---|---|---|
 | `/` | Server component | Home — lists recently seen printers |
-| `/[printerName]` | Client component | Upload page with receipt animation, camera, paste/drop |
+| `/[printerName]` | Client component (`PrinterPage.tsx`) | Upload page with receipt animation, camera, paste/drop |
 | `/share` | Client component | Lists saved "printi friends" from localStorage |
 | `/help` / `/help/[slug]` | Server component | Renders `/docs/*.md` as HTML at request time |
 | `/api/[printerName]` POST | API route | Receives image uploads (JSON base64 or multipart), enqueues in DB |

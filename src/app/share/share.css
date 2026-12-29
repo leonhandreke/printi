@@ -18,7 +18,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   margin-bottom: 16px;
   padding: 20px;
-  font-family: 'Itim', 'Courgette', sans-serif;
+  font-family: var(--font-itim), var(--font-courgette), sans-serif;
   font-size: 1.2em;
   color: #3a2c1a;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -35,7 +35,7 @@
 
 .page-title {
   text-align: center;
-  font-family: 'Itim', 'Courgette', sans-serif;
+  font-family: var(--font-itim), var(--font-courgette), sans-serif;
   font-size: 2em;
   color: #3a2c1a;
   margin-bottom: 30px;

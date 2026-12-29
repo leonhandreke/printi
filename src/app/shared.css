@@ -33,7 +33,7 @@ footer a {
 header {
   letter-spacing: 3px;
   background-color: #ffefef;
-  font-family: 'Courgette', sans-serif;
+  font-family: var(--font-courgette), sans-serif;
   width: 100%;
   overflow: hidden;
 }
